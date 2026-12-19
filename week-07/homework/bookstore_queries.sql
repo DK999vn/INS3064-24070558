@@ -20,7 +20,23 @@ INNER JOIN book_authors ba ON b.id = ba.book_id
 INNER JOIN authors a ON ba.author_id = a.id
 ORDER BY b.title ASC, a.full_name ASC;
 /*
- * Expected Output (12 rows): verified during automated MariaDB test pass.
+ * +---------------------------------------+----------------+------------------+
+ * | book_title                            | isbn           | author_name      |
+ * +---------------------------------------+----------------+------------------+
+ * | Agile Web Development                 | 978-1680506709 | David Thomas     |
+ * | Clean Architecture                    | 978-0134494166 | Robert C. Martin |
+ * | Clean Code                            | 978-0132350884 | Robert C. Martin |
+ * | Database Internals                    | 978-1492040347 | Martin Kleppmann |
+ * | Designing Data-Intensive Applications | 978-1449373320 | Martin Kleppmann |
+ * | Head First Design Patterns            | 978-1492078005 | Elisabeth Robson |
+ * | Head First Design Patterns            | 978-1492078005 | Eric Freeman     |
+ * | Learning PHP, MySQL & JavaScript      | 978-1491918661 | Robin Nixon      |
+ * | PHP 8 Cookbook                        | 978-1098121327 | Robin Nixon      |
+ * | SQL Performance Explained             | 978-3950307825 | Martin Kleppmann |
+ * | The Pragmatic Programmer              | 978-0135957059 | Andrew Hunt      |
+ * | The Pragmatic Programmer              | 978-0135957059 | David Thomas     |
+ * +---------------------------------------+----------------+------------------+
+ * (12 rows)
  */
 
 -- Query 2: Order Details (newest orders first with calculated line total)
@@ -38,7 +54,27 @@ INNER JOIN order_items oi ON o.id = oi.order_id
 INNER JOIN books b ON oi.book_id = b.id
 ORDER BY o.order_date DESC, o.id DESC, b.title ASC;
 /*
- * Expected Output (16 rows): verified during automated MariaDB test pass.
+ * +----------+-----------------+------------+---------------------------------------+----------+------------+------------+
+ * | order_id | customer_name   | order_date | book_title                            | quantity | unit_price | line_total |
+ * +----------+-----------------+------------+---------------------------------------+----------+------------+------------+
+ * |        8 | Tran Quoc Bao   | 2026-12-03 | Learning PHP, MySQL & JavaScript      |        2 |      42.00 |      84.00 |
+ * |        7 | Nguyen Minh Anh | 2026-11-12 | Clean Architecture                    |        1 |      41.00 |      41.00 |
+ * |        7 | Nguyen Minh Anh | 2026-11-12 | Designing Data-Intensive Applications |        1 |      48.00 |      48.00 |
+ * |        6 | Pham Gia Huy    | 2026-09-25 | PHP 8 Cookbook                        |        2 |      39.00 |      78.00 |
+ * |        5 | Le Thu Ha       | 2026-07-11 | Clean Architecture                    |        1 |      41.00 |      41.00 |
+ * |        5 | Le Thu Ha       | 2026-07-11 | Clean Code                            |        1 |      38.50 |      38.50 |
+ * |        5 | Le Thu Ha       | 2026-07-11 | SQL Performance Explained             |        1 |      23.50 |      23.50 |
+ * |        4 | Dam Trung Kien  | 2026-05-09 | The Pragmatic Programmer              |        2 |      45.00 |      90.00 |
+ * |        3 | Tran Quoc Bao   | 2026-03-22 | Agile Web Development                 |        1 |      36.00 |      36.00 |
+ * |        3 | Tran Quoc Bao   | 2026-03-22 | Head First Design Patterns            |        1 |      52.00 |      52.00 |
+ * |        3 | Tran Quoc Bao   | 2026-03-22 | SQL Performance Explained             |        1 |      32.00 |      32.00 |
+ * |        2 | Nguyen Minh Anh | 2026-02-14 | Designing Data-Intensive Applications |        1 |      48.00 |      48.00 |
+ * |        2 | Nguyen Minh Anh | 2026-02-14 | Learning PHP, MySQL & JavaScript      |        1 |      42.00 |      42.00 |
+ * |        2 | Nguyen Minh Anh | 2026-02-14 | The Pragmatic Programmer              |        1 |      45.00 |      45.00 |
+ * |        1 | Dam Trung Kien  | 2026-01-18 | Clean Code                            |        1 |      38.50 |      38.50 |
+ * |        1 | Dam Trung Kien  | 2026-01-18 | Learning PHP, MySQL & JavaScript      |        1 |      42.00 |      42.00 |
+ * +----------+-----------------+------------+---------------------------------------+----------+------------+------------+
+ * (16 rows)
  */
 
 -- Query 3: Books with Publisher and Categories (4-table explicit JOIN)
@@ -53,7 +89,21 @@ INNER JOIN categories cat ON bc.category_id = cat.id
 GROUP BY b.id, b.title, p.name
 ORDER BY b.title ASC;
 /*
- * Expected Output (10 rows): verified during automated MariaDB test pass.
+ * +---------------------------------------+----------------------+---------------------------------------------+
+ * | book_title                            | publisher_name       | categories                                  |
+ * +---------------------------------------+----------------------+---------------------------------------------+
+ * | Agile Web Development                 | Pragmatic Bookshelf  | Career & Productivity, Web Development      |
+ * | Clean Architecture                    | Prentice Hall        | Software Engineering                        |
+ * | Clean Code                            | Prentice Hall        | Software Engineering                        |
+ * | Database Internals                    | Manning Publications | Databases                                   |
+ * | Designing Data-Intensive Applications | O'Reilly Media       | Databases, Software Engineering             |
+ * | Head First Design Patterns            | O'Reilly Media       | Design Patterns, Software Engineering       |
+ * | Learning PHP, MySQL & JavaScript      | O'Reilly Media       | Databases, Web Development                  |
+ * | PHP 8 Cookbook                        | O'Reilly Media       | Web Development                             |
+ * | SQL Performance Explained             | Manning Publications | Databases                                   |
+ * | The Pragmatic Programmer              | Pragmatic Bookshelf  | Career & Productivity, Software Engineering |
+ * +---------------------------------------+----------------------+---------------------------------------------+
+ * (10 rows)
  */
 
 -- Query 4: Sales by Book (includes unsold books with 0 quantity and 0.00 revenue)
@@ -66,7 +116,21 @@ LEFT JOIN order_items oi ON b.id = oi.book_id
 GROUP BY b.id, b.title
 ORDER BY total_revenue DESC, b.title ASC;
 /*
- * Expected Output (10 rows): verified during automated MariaDB test pass.
+ * +---------------------------------------+---------------------+---------------+
+ * | book_title                            | total_quantity_sold | total_revenue |
+ * +---------------------------------------+---------------------+---------------+
+ * | Learning PHP, MySQL & JavaScript      |                   4 |        168.00 |
+ * | The Pragmatic Programmer              |                   3 |        135.00 |
+ * | Designing Data-Intensive Applications |                   2 |         96.00 |
+ * | Clean Architecture                    |                   2 |         82.00 |
+ * | PHP 8 Cookbook                        |                   2 |         78.00 |
+ * | Clean Code                            |                   2 |         77.00 |
+ * | SQL Performance Explained             |                   2 |         55.50 |
+ * | Head First Design Patterns            |                   1 |         52.00 |
+ * | Agile Web Development                 |                   1 |         36.00 |
+ * | Database Internals                    |                   0 |          0.00 |
+ * +---------------------------------------+---------------------+---------------+
+ * (10 rows)
  */
 
 -- Query 5: Customer Order Summary (includes customers with zero orders)
@@ -79,7 +143,17 @@ LEFT JOIN orders o ON c.id = o.customer_id
 GROUP BY c.id, c.full_name
 ORDER BY total_spent DESC, c.full_name ASC;
 /*
- * Expected Output (6 rows): verified during automated MariaDB test pass.
+ * +------------------+--------------+-------------+
+ * | customer_name    | total_orders | total_spent |
+ * +------------------+--------------+-------------+
+ * | Nguyen Minh Anh  |            2 |      224.00 |
+ * | Tran Quoc Bao    |            2 |      204.00 |
+ * | Dam Trung Kien   |            2 |      170.50 |
+ * | Le Thu Ha        |            1 |      103.00 |
+ * | Pham Gia Huy     |            1 |       78.00 |
+ * | Hoang Khanh Linh |            0 |        0.00 |
+ * +------------------+--------------+-------------+
+ * (6 rows)
  */
 
 -- Query 6: Books Above Average Price (scalar subquery)
@@ -93,7 +167,15 @@ WHERE b.price > (
 )
 ORDER BY b.price DESC, b.title ASC;
 /*
- * Expected Output: books priced above the catalog average price.
+ * +---------------------------------------+-------+
+ * | book_title                            | price |
+ * +---------------------------------------+-------+
+ * | Database Internals                    | 55.00 |
+ * | Head First Design Patterns            | 52.00 |
+ * | Designing Data-Intensive Applications | 48.00 |
+ * | The Pragmatic Programmer              | 45.00 |
+ * +---------------------------------------+-------+
+ * (4 rows)
  */
 
 -- Query 7: Best-Selling Author (tie-safe subquery without LIMIT)
@@ -115,7 +197,12 @@ HAVING SUM(oi.quantity) = (
 )
 ORDER BY a.full_name ASC;
 /*
- * Expected Output: top-selling author(s) by total copies sold, preserving ties.
+ * +-------------+---------------------+
+ * | author_name | total_quantity_sold |
+ * +-------------+---------------------+
+ * | Robin Nixon |                   6 |
+ * +-------------+---------------------+
+ * (1 row)
  */
 
 -- Query 8: Prolific Reviewers (more than 2 reviews with rating >= 3)
@@ -129,7 +216,13 @@ GROUP BY c.id, c.full_name
 HAVING COUNT(r.id) > 2
 ORDER BY qualifying_reviews DESC, c.full_name ASC;
 /*
- * Expected Output: customers with 3+ reviews rated 3 stars or higher.
+ * +-----------------+--------------------+
+ * | customer_name   | qualifying_reviews |
+ * +-----------------+--------------------+
+ * | Nguyen Minh Anh |                  4 |
+ * | Dam Trung Kien  |                  3 |
+ * +-----------------+--------------------+
+ * (2 rows)
  */
 
 -- Query 9: Create Book Sales Summary View (pre-aggregated derived tables avoid fan-out)
@@ -172,7 +265,21 @@ SELECT
 FROM v_book_sales_summary
 ORDER BY total_revenue DESC, book_title ASC;
 /*
- * Expected Output (10 rows): one accurate summary row per book.
+ * +---------------------------------------+----------------+----------------------+---------------------+---------------+----------------+--------------+
+ * | book_title                            | isbn           | publisher_name       | total_quantity_sold | total_revenue | average_rating | review_count |
+ * +---------------------------------------+----------------+----------------------+---------------------+---------------+----------------+--------------+
+ * | Learning PHP, MySQL & JavaScript      | 978-1491918661 | O'Reilly Media       |                   4 |        168.00 |           4.50 |            2 |
+ * | The Pragmatic Programmer              | 978-0135957059 | Pragmatic Bookshelf  |                   3 |        135.00 |           4.50 |            2 |
+ * | Designing Data-Intensive Applications | 978-1449373320 | O'Reilly Media       |                   2 |         96.00 |           5.00 |            1 |
+ * | Clean Architecture                    | 978-0134494166 | Prentice Hall        |                   2 |         82.00 |           3.50 |            2 |
+ * | PHP 8 Cookbook                        | 978-1098121327 | O'Reilly Media       |                   2 |         78.00 |           4.00 |            1 |
+ * | Clean Code                            | 978-0132350884 | Prentice Hall        |                   2 |         77.00 |           5.00 |            2 |
+ * | SQL Performance Explained             | 978-3950307825 | Manning Publications |                   2 |         55.50 |           2.00 |            2 |
+ * | Head First Design Patterns            | 978-1492078005 | O'Reilly Media       |                   1 |         52.00 |           4.00 |            1 |
+ * | Agile Web Development                 | 978-1680506709 | Pragmatic Bookshelf  |                   1 |         36.00 |           3.00 |            1 |
+ * | Database Internals                    | 978-1492040347 | Manning Publications |                   0 |          0.00 |           NULL |            0 |
+ * +---------------------------------------+----------------+----------------------+---------------------+---------------+----------------+--------------+
+ * (10 rows)
  */
 
 -- Query 10: Monthly Revenue Report for the Current Year (includes zero-revenue months)
@@ -204,5 +311,21 @@ LEFT JOIN order_items oi ON o.id = oi.order_id
 GROUP BY m.month_num, m.month_name
 ORDER BY m.month_num ASC;
 /*
- * Expected Output (12 rows): January through December with zeros for months without sales.
+ * +-----------+------------+-------------+------------------+---------------+
+ * | month_num | month_name | order_count | total_items_sold | total_revenue |
+ * +-----------+------------+-------------+------------------+---------------+
+ * |         1 | January    |           1 |                2 |         80.50 |
+ * |         2 | February   |           1 |                3 |        135.00 |
+ * |         3 | March      |           1 |                3 |        120.00 |
+ * |         4 | April      |           0 |                0 |          0.00 |
+ * |         5 | May        |           1 |                2 |         90.00 |
+ * |         6 | June       |           0 |                0 |          0.00 |
+ * |         7 | July       |           1 |                3 |        103.00 |
+ * |         8 | August     |           0 |                0 |          0.00 |
+ * |         9 | September  |           1 |                2 |         78.00 |
+ * |        10 | October    |           0 |                0 |          0.00 |
+ * |        11 | November   |           1 |                2 |         89.00 |
+ * |        12 | December   |           1 |                2 |         84.00 |
+ * +-----------+------------+-------------+------------------+---------------+
+ * (12 rows)
  */
