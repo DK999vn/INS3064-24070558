@@ -1,0 +1,29 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies
+vendor/
+node_modules/
+
+# Media and archives (videos go to YouTube, not Git)
+*.mp4
+*.mkv
+*.mov
+*.zip
+*.rar
+
+# Logs and local secrets
+*.log
+.env
+
+# Runtime files
+**/storage/ratelimit/*.json
+**/uploads/*
+!**/uploads/.gitkeep
+!**/uploads/.htaccess
+**/secure_uploads/*
+!**/secure_uploads/.gitkeep
+!**/secure_uploads/.htaccess
