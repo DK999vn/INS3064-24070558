@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercises B &amp; C — AJAX Product List &amp; Live Search</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <h1>AJAX Product Manager &amp; Live Search</h1>
+
+        <section class="card">
+            <h2>Add New Product (AJAX POST)</h2>
+            <form id="add-product-form">
+                <div class="add-grid">
+                    <div>
+                        <label for="prod-name">Product Name</label>
+                        <input type="text" id="prod-name" name="name" placeholder="e.g. Webcam 4K" required>
+                    </div>
+                    <div>
+                        <label for="prod-price">Price ($)</label>
+                        <input type="number" id="prod-price" name="price" step="0.01" min="0.01" placeholder="49.99" required>
+                    </div>
+                    <div>
+                        <label for="prod-stock">Stock</label>
+                        <input type="number" id="prod-stock" name="stock" min="0" value="10" required>
+                    </div>
+                    <button type="submit" class="btn">Add</button>
+                </div>
+            </form>
+            <div id="form-feedback" class="alert"></div>
+        </section>
+
+        <section class="card">
+            <h2>Product List</h2>
+            <input type="text" id="search-input" placeholder="Search products (300ms debounce)...">
+            <div id="search-results-info" class="status-bar">Loading products...</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="product-tbody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(function () {
+            function escapeHtml(text) {
+                return $('<div>').text(text == null ? '' : String(text)).html();
+            }
+
+            function highlightMatch(name, query) {
+                const safe = escapeHtml(name);
+                if (!query) {
+                    return safe;
+                }
+                const escapedRegex = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp('(' + escapedRegex + ')', 'gi');
+                return safe.replace(regex, '<mark>$1</mark>');
+            }
+
+            function debounce(func, delay) {
+                let timer;
+                return function () {
+                    const context = this;
+                    const args = arguments;
+                    clearTimeout(timer);
+                    timer = setTimeout(function () {
+                        func.apply(context, args);
+                    }, delay);
+                };
+            }
+
+            function showFeedback(type, message) {
+                $('#form-feedback')
+                    .removeClass('alert-success alert-error')
+                    .addClass(type === 'success' ? 'alert-success' : 'alert-error')
+                    .text(message)
+                    .stop(true, true)
+                    .fadeIn(150);
+            }
+
+            function renderProducts(products, query) {
+                const $tbody = $('#product-tbody');
+                $tbody.empty();
+
+                if (!products || products.length === 0) {
+                    $tbody.append('<tr><td colspan="5" style="text-align:center;color:#64748b;">No products found.</td></tr>');
+                    return;
+                }
+
+                $.each(products, function (_, p) {
+                    const row = [
+                        '<tr>',
+                        '<td>' + escapeHtml(p.id) + '</td>',
+                        '<td><strong>' + highlightMatch(p.name, query) + '</strong></td>',
+                        '<td>$' + Number(p.price).toFixed(2) + '</td>',
+                        '<td>' + escapeHtml(p.stock) + '</td>',
+                        '<td><button type="button" class="btn btn-danger btn-delete" data-id="' + escapeHtml(p.id) + '" data-name="' + escapeHtml(p.name) + '">Delete</button></td>',
+                        '</tr>'
+                    ].join('');
+                    $tbody.append(row);
+                });
+            }
+
+            function loadProducts() {
+                $('#search-results-info').text('Loading products...');
+                $.ajax({
+                    url: 'api.php?action=list',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.success) {
+                            renderProducts(res.products, '');
+                            $('#search-results-info').text('Showing ' + res.products.length + ' product(s).');
+                        }
+                    },
+                    error: function () {
+                        $('#search-results-info').text('Failed to load products.');
+                    }
+                });
+            }
+
+            function performSearch() {
+                const query = $.trim($('#search-input').val());
+                $('#search-results-info').text('Searching...');
+                $.ajax({
+                    url: 'search.php',
+                    method: 'GET',
+                    data: { q: query },
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.success) {
+                            renderProducts(res.products, query);
+                            if (query) {
+                                $('#search-results-info').text('Showing ' + res.count + ' result(s) for "' + query + '".');
+                            } else {
+                                $('#search-results-info').text('Showing ' + res.count + ' product(s).');
+                            }
+                        }
+                    },
+                    error: function () {
+                        $('#search-results-info').text('Search request failed.');
+                    }
+                });
+            }
+
+            // Initial load
+            loadProducts();
+
+            // Debounced live search (300ms)
+            $('#search-input').on('keyup', debounce(performSearch, 300));
+
+            // Add product via AJAX POST
+            $('#add-product-form').on('submit', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: 'api.php?action=add',
+                    method: 'POST',
+                    data: $(this).serialize(),
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.success) {
+                            $('#add-product-form')[0].reset();
+                            $('#prod-stock').val('10');
+                            showFeedback('success', 'Product added successfully (ID #' + res.id + ').');
+                            performSearch();
+                        }
+                    },
+                    error: function (xhr) {
+                        const data = xhr.responseJSON;
+                        const msg = data && data.errors ? data.errors.join(' ') : 'Could not add product.';
+                        showFeedback('error', msg);
+                    }
+                });
+            });
+
+            // Delete product via event delegation
+            $(document).on('click', '.btn-delete', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+                if (!confirm('Delete ' + name + '?')) {
+                    return;
+                }
+                $.ajax({
+                    url: 'api.php?action=delete',
+                    method: 'POST',
+                    data: { id: id },
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.success) {
+                            showFeedback('success', 'Deleted "' + name + '".');
+                            performSearch();
+                        }
+                    },
+                    error: function () {
+                        showFeedback('error', 'Failed to delete product.');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+:root { --bg: #f1f5f9; --primary: #0f4c81; --text: #1e293b; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 32px 18px; line-height: 1.5; }
+.container { max-width: 820px; margin: 0 auto; }
+.card { background: #fff; border-radius: 12px; padding: 24px 28px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
+h1, h2 { color: var(--primary); margin-top: 0; }
+
+/* Accordion */
+.accordion-item { border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+.accordion-header { width: 100%; text-align: left; background: #f8fafc; border: none; padding: 12px 16px; font-weight: 600; font-size: 1rem; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.accordion-header.active { background: var(--primary); color: #fff; }
+.accordion-panel { display: none; padding: 14px 16px; background: #fff; border-top: 1px solid #e2e8f0; }
+
+/* Tabs */
+.tab-bar { display: flex; gap: 6px; border-bottom: 2px solid #e2e8f0; margin-bottom: 14px; }
+.tab-btn { background: transparent; border: none; padding: 10px 16px; font-weight: 600; cursor: pointer; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-panel { display: none; padding: 10px 0; }
+.tab-panel.active { display: block; }
+
+/* Modal */
+.btn { background: var(--primary); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+.btn-secondary { background: #64748b; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: #fff; max-width: 460px; width: 100%; border-radius: 12px; padding: 24px 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.modal-close { background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; }
